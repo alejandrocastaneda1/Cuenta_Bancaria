@@ -1,0 +1,108 @@
+Preguntas teoricas del primer taller de programación sobre el Banco.
+
+Preguntas:
+
+1) ¿Cuál sería la clase base más apropiada? ¿Por qué?
+
+La clase base más apropiada es CuentaBancaria.
+
+¿Por qué?
+
+Porque todas las cuentas (Ahorros, Corriente y Nómina)
+Tienen atributos comunes (número, titular, saldo, estado, fecha)
+Comparten operaciones básicas (depositar, retirar, bloquear, consultar saldo, desbloquear,
+mostrar la informacion), se diferencian solo en las reglas de negocio.
+
+
+2)Aplica la prueba ES-UN a cada tipo de cuenta. Escribe las 3 relaciones:
+
+Cuenta de Ahorros ES-UN Cuenta Bancaria
+Cuenta Corriente ES-UN Cuenta Bancaria
+Cuenta Nómina ES-UN Cuenta Bancaria
+
+Cumplen la prueba porque pueden ser tratadas como una Cuenta Bancaria, pero con comportamientos específicos.
+
+3)Lista TODAS las características (atributos) que comparten las 3 tipos de cuentas.
+
+Las tres cuentas comparten:
+    - numeroCuenta
+    - titular
+    - saldo
+    - fechaApertura
+    - estado
+
+4) Completa la siguiente tabla indicando la visibilidad de cada atributo:
+
+Atributo	      Visibilidad	                          Justificación
+
+NumeroCuenta	   private	             No debe modificarse después de creada la cuenta
+Titular        	   private	             Protege los datos del cliente
+Saldo	           protected	         Las subclases necesitan acceder y modificarlo
+FechaApertura	   private	             Es inmutable y solo de consulta
+Estado	           protected	         Las subclases pueden cambiarlo (bloqueo, cierre)
+
+5) ¿Por qué el número de cuenta debe ser PRIVATE y sin setter?
+
+Porque:
+
+Es único, Es inmutable, Cambiarlo rompería la integridad del sistema bancario y solo debe asignarse en el constructor y nunca modificarse.
+
+6)¿Por qué el saldo debe ser PROTECTED y no PRIVATE?
+
+Porque:
+
+Cada tipo de cuenta maneja el saldo de forma distinta y las subclases necesitan acceder directamente al saldo para aplicar reglas:
+
+-Sobregiro
+-Saldo mínimo
+-Intereses
+-Comisiones
+
+Si fuera private, obligaría a usar métodos innecesarios y limitaría la herencia.
+
+7) Métodos: ¿Abstractos o Concretos?
+
+Método	                         Tipo	            ¿Por qué?
+depositar(cantidad)	           Concreto	      El depósito funciona igual para todas
+retirar(cantidad)	           Abstracto	  Cada cuenta tiene reglas diferentes
+calcularComisionMensual()	   Abstracto	  No todas cobran lo mismo
+bloquear()	                   Concreto       El bloqueo es igual para todas
+consultarSaldo()               Concreto       la consulta se hace igual en las tres cuentas
+
+8). ¿Por qué retirar() DEBE ser abstracto?
+
+Ejemplo claro:
+-Cuenta de Ahorros: No permite saldo negativo y debe respetar saldo mínimo de $100.000
+
+-Cuenta Corriente:Permite sobregiro hasta $500.000 y aplica intereses sobre el sobregiro
+
+Un mismo método no puede aplicar reglas tan distintas, por eso: Se declara abstracto en la clase base.
+Cada subclase lo implementa a su manera.
+
+9) CASO 1: Cuenta de Ahorros
+-Saldo inicial: $500.000
+-Saldo mínimo: $100.000
+-Retiro solicitado: $450.000
+Cálculo: 500.000 − 450.000 = 50.000
+
+Se RECHAZA, porque el saldo resultante viola el saldo mínimo.
+Saldo final: $500.000 (sin cambios)
+
+10)CASO 2: Cuenta Corriente
+-Saldo inicial: $50.000
+-Retiro: $400.000
+-Límite sobregiro: $500.000
+Cálculo: 50.000 − 400.000 = −350.000
+
+Sí puede retirar, está en sobregiro y no supera el límite permitido
+Saldo final: −$350.000
+
+11)CASO 3: Cuenta Nómina
+-Mes 1: recibe salario
+-Mes 2: no recibe
+-Mes 3: no recibe
+-Mes 4: no recibe
+
+Al completar 3 meses consecutivos sin salario:
+-En el Mes 4 la cuenta se convierte automáticamente en Cuenta Corriente
+ Porque pierde la condición especial de nómina y debe manejarse como una cuenta común.
